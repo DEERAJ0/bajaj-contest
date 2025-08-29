@@ -22,26 +22,36 @@ export default function handler(req, res) {
     let sumNumbers = 0;
     let allAlphabetsForConcat = [];
 
-    // Flatten data by splitting strings into characters
-    const expandedData = data.flatMap(item => String(item).split(''));
+    // Process each item in the input array as a whole
+    data.forEach(item => {
+      const strItem = String(item);
 
-    expandedData.forEach(ch => {
-      if (/\d/.test(ch)) {
-        // It's a digit
-        const num = parseInt(ch, 10);
-        num % 2 === 0 ? evenNumbers.push(ch) : oddNumbers.push(ch);
+      // If item is a number string (only digits)
+      if (/^\d+$/.test(strItem)) {
+        const num = parseInt(strItem, 10);
+        if (num % 2 === 0) {
+          evenNumbers.push(strItem);
+        } else {
+          oddNumbers.push(strItem);
+        }
         sumNumbers += num;
-      } else if (/[a-zA-Z]/.test(ch)) {
-        alphabets.push(ch.toUpperCase());
-        allAlphabetsForConcat.push(ch);
-      } else if (ch.trim() !== '') {
-        // Special characters excluding spaces
-        specialCharacters.push(ch);
+      }
+      // If item has only alphabets (like 'a', 'ABcD')
+      else if (/^[a-zA-Z]+$/.test(strItem)) {
+        alphabets.push(strItem.toUpperCase());
+        allAlphabetsForConcat.push(strItem);
+      }
+      // Otherwise, treat as special character(s)
+      else if (strItem.trim() !== '') {
+        specialCharacters.push(strItem);
       }
     });
 
-    // Create concat_string: reverse alphabetical chars, alternating caps starting uppercase
-    const reversedChars = allAlphabetsForConcat.reverse();
+    // Create concat_string: reverse alphabetical strings, alternating caps starting uppercase
+    // Flatten all alphabets strings into characters
+    const allAlphaChars = allAlphabetsForConcat.join('');
+    const reversedChars = allAlphaChars.split('').reverse();
+
     let concatString = '';
     reversedChars.forEach((ch, idx) => {
       concatString += idx % 2 === 0 ? ch.toUpperCase() : ch.toLowerCase();
